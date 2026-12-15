@@ -1,7 +1,9 @@
 // Tunjay Bayramzade 251ADB234
 // Resources used: ChatGPT (OpenAI).
-// AI tool: ChatGPT. Prompt: "Help implement and test the concurrent chunk sorting functions."
+// AI (ChatGPT): Prompt summary: requested help implementing
+// and checking balanced chunk splitting.
 // Conversation: https://chatgpt.com/c/6b205e3d-5bb0-83eb-808a-70002d6bc056
+// I watched youtube video and that helped me a lot: https://www.youtube.com/watch?v=V-lI7AmusGs
 package main
 
 import (
@@ -53,6 +55,9 @@ func SplitChunks(nums []int, k int) [][]int {
 	chunks := make([][]int, k)
 	baseSize := len(nums) / k
 	remainder := len(nums) % k
+	// I divide the numbers equally between chunks.
+	// The remainder is distributed one element at a time
+	// to the first chunks so that larger chunks come first.
 	start := 0
 
 	for i := 0; i < k; i++ {
@@ -66,6 +71,8 @@ func SplitChunks(nums []int, k int) [][]int {
 		copy(chunks[i], nums[start:end])
 		start = end
 	}
+	// I create separate slices and copy the values so sorting
+	// the chunks does not change the original nums slice.
 
 	return chunks
 }
@@ -77,6 +84,8 @@ func SplitChunks(nums []int, k int) [][]int {
 func MergeTwo(a, b []int) []int {
 	result := make([]int, 0, len(a)+len(b))
 	i, j := 0, 0
+	// I use two indexes to track the next unused element
+	// in each sorted slice and take the smaller one.
 
 	for i < len(a) && j < len(b) {
 		if a[i] <= b[j] {
@@ -115,13 +124,15 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 	var wg sync.WaitGroup
 
 	wg.Add(len(chunks))
+	// I tell the WaitGroup how many goroutines must finish
+	// before the function is allowed to return.
 	for _, chunk := range chunks {
 		go func(c []int) {
 			defer wg.Done()
 			sortFn(c)
 		}(chunk)
 	}
-
+	// I wait until every sorting goroutine has completed.
 	wg.Wait()
 }
 
